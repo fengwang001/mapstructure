@@ -1,0 +1,8 @@
+./decode_hooks.go
+./error.go
+./mapstructure.go
+./decode_hooks_test.go
+./mapstructure_benchmark_test.go
+./mapstructure_bugs_test.go
+./mapstructure_examples_test.go
+./mapstructure_test.go

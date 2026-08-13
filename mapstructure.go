@@ -840,8 +840,9 @@ func (d *Decoder) decodeSlice(name string, data interface{}, val reflect.Value) 
 
 		}
 
-		// If the input value is empty, then don't allocate since non-nil != nil
-		if dataVal.Len() == 0 {
+		// If the input value is the nil slice, then don't allocate since non-nil != nil.
+		// An empty but non-nil slice must still be allocated so the result stays non-nil.
+		if dataValKind == reflect.Slice && dataVal.IsNil() {
 			return nil
 		}
 

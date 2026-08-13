@@ -191,6 +191,9 @@ func (d *Decoder) Decode(raw interface{}) error {
 // Decodes an unknown data type into a specific reflection value.
 func (d *Decoder) decode(name string, data interface{}, val reflect.Value) error {
 	if data == nil {
+		if d.config.ZeroFields {
+			val.Set(reflect.Zero(val.Type()))
+		}
 		// If the data is nil, then we don't set anything.
 		return nil
 	}

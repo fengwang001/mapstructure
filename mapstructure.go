@@ -606,6 +606,14 @@ func (d *Decoder) decodeSlice(name string, data interface{}, val reflect.Value) 
 
 	for i := 0; i < dataVal.Len(); i++ {
 		currentData := dataVal.Index(i).Interface()
+
+		// When ZeroFields is false and the existing slice is shorter
+		// than the source data, extend it dynamically so we don't
+		// index out of range.
+		if i >= valSlice.Len() {
+			valSlice = reflect.Append(valSlice, reflect.Zero(valElemType))
+		}
+
 		currentField := valSlice.Index(i)
 
 		fieldName := fmt.Sprintf("%s[%d]", name, i)

@@ -1,0 +1,3 @@
+./mapstructure.go
+./mapstructure_examples_test.go
+./mapstructure_test.go

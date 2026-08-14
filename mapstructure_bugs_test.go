@@ -1,6 +1,7 @@
 package mapstructure
 
 import (
+	"errors"
 	"reflect"
 	"testing"
 	"time"
@@ -623,5 +624,45 @@ func TestMapOmitEmptyWithEmptyFieldnameInTag(t *testing.T) {
 	}
 	if m["Username"] != "Joe" {
 		t.Fatalf("fail: %#v", m)
+	}
+}
+
+// GH-283 Test that decode hook errors are wrapped properly
+func TestDecode_DecodeHookErrorWrapping(t *testing.T) {
+	t.Parallel()
+
+	type TestStruct struct {
+		Value string
+	}
+
+	sentinelErr := errors.New("sentinel error from hook")
+
+	hookWithError := func(from, to reflect.Type, data interface{}) (interface{}, error) {
+		return nil, sentinelErr
+	}
+
+	input := map[string]interface{}{
+		"value": "test",
+	}
+
+	var result TestStruct
+	config := &DecoderConfig{
+		DecodeHook: hookWithError,
+		Result:     &result,
+	}
+
+	decoder, err := NewDecoder(config)
+	if err != nil {
+		t.Fatalf("NewDecoder error: %s", err)
+	}
+
+	err = decoder.Decode(input)
+	if err == nil {
+		t.Fatal("Expected decode to fail with hook error")
+	}
+
+	// Test that errors.Is works (requires %w formatting)
+	if !errors.Is(err, sentinelErr) {
+		t.Errorf("errors.Is failed: expected wrapped sentinel error, got: %v", err)
 	}
 }

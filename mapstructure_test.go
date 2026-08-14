@@ -1318,6 +1318,7 @@ func TestDecodeTable(t *testing.T) {
 
 	type BasicCopy Basic
 	type NestedPointerCopy NestedPointer
+	type MapCopy Map
 
 	tests := []struct {
 		name    string
@@ -1464,6 +1465,20 @@ func TestDecodeTable(t *testing.T) {
 			&Slice{},
 			&SliceOfAlias{},
 			&SliceOfAlias{},
+			false,
+		},
+		{
+			"nil map to map",
+			&Map{},
+			&MapCopy{},
+			&MapCopy{},
+			false,
+		},
+		{
+			"nil map to non-empty map",
+			&Map{},
+			&MapCopy{Vother: map[string]string{"foo": "bar"}},
+			&MapCopy{},
 			false,
 		},
 

@@ -593,6 +593,8 @@ func (d *Decoder) decodeInt(name string, data interface{}, val reflect.Value) er
 		i, err := strconv.ParseInt(dataVal.String(), 0, val.Type().Bits())
 		if err == nil {
 			val.SetInt(i)
+		} else if dataVal.String() == "" {
+			val.SetInt(0)
 		} else {
 			return fmt.Errorf("cannot parse '%s' as int: %s", name, err)
 		}
@@ -645,6 +647,8 @@ func (d *Decoder) decodeUint(name string, data interface{}, val reflect.Value) e
 		i, err := strconv.ParseUint(dataVal.String(), 0, val.Type().Bits())
 		if err == nil {
 			val.SetUint(i)
+		} else if dataVal.String() == "" {
+			val.SetUint(0)
 		} else {
 			return fmt.Errorf("cannot parse '%s' as uint: %s", name, err)
 		}
@@ -722,6 +726,8 @@ func (d *Decoder) decodeFloat(name string, data interface{}, val reflect.Value) 
 		f, err := strconv.ParseFloat(dataVal.String(), val.Type().Bits())
 		if err == nil {
 			val.SetFloat(f)
+		} else if dataVal.String() == "" {
+			val.SetFloat(0)
 		} else {
 			return fmt.Errorf("cannot parse '%s' as float: %s", name, err)
 		}

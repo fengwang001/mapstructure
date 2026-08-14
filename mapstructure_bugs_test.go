@@ -539,3 +539,39 @@ func TestDecodeIntermeidateMapsSettable(t *testing.T) {
 		t.Fatalf("expected: %#[1]v (%[1]T), got: %#[2]v (%[2]T)", expected, actual)
 	}
 }
+
+// TestDecode_weakEmptyStringToInt verifies that with WeaklyTypedInput
+// enabled, an empty string decodes to the zero value of numeric types
+// (int=0, uint=0, float=0.0) instead of returning a strconv parse error.
+func TestDecode_weakEmptyStringToInt(t *testing.T) {
+	input := map[string]interface{}{
+		"StringToInt":   "",
+		"StringToUint":  "",
+		"StringToFloat": "",
+	}
+
+	type result struct {
+		StringToInt   int
+		StringToUint  uint
+		StringToFloat float64
+	}
+
+	expected := result{}
+	var actual result
+
+	decoder, err := NewDecoder(&DecoderConfig{
+		WeaklyTypedInput: true,
+		Result:           &actual,
+	})
+	if err != nil {
+		t.Fatalf("err: %s", err)
+	}
+
+	if err := decoder.Decode(input); err != nil {
+		t.Fatalf("got an err: %s", err)
+	}
+
+	if actual != expected {
+		t.Fatalf("expected %#v, got %#v", expected, actual)
+	}
+}

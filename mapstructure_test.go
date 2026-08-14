@@ -1977,3 +1977,31 @@ func uintPtr(v uint) *uint                    { return &v }
 func boolPtr(v bool) *bool                    { return &v }
 func floatPtr(v float64) *float64             { return &v }
 func interfacePtr(v interface{}) *interface{} { return &v }
+
+func TestDecodePtr_notNilable(t *testing.T) {
+	t.Parallel()
+
+	// Test decoding array to pointer-to-array
+	// Arrays don't support IsNil(), so decodePtr must handle them specially
+	type TestStruct struct {
+		Arr *[2]string
+	}
+
+	input := map[string]interface{}{
+		"Arr": [2]string{"foo", "bar"},
+	}
+
+	var result TestStruct
+	err := Decode(input, &result)
+	if err != nil {
+		t.Fatalf("err: %s", err)
+	}
+
+	if result.Arr == nil {
+		t.Fatal("result.Arr should not be nil")
+	}
+
+	if (*result.Arr)[0] != "foo" || (*result.Arr)[1] != "bar" {
+		t.Errorf("unexpected array values: %#v", result.Arr)
+	}
+}

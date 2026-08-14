@@ -732,7 +732,17 @@ func (d *Decoder) decodeMapFromStruct(name string, dataVal reflect.Value, val re
 func (d *Decoder) decodePtr(name string, data interface{}, val reflect.Value) error {
 	// If the input data is nil, then we want to just set the output
 	// pointer to be nil as well.
-	if data == nil || reflect.Indirect(reflect.ValueOf(data)).IsNil() {
+	isNil := data == nil
+	if !isNil {
+		dataVal := reflect.Indirect(reflect.ValueOf(data))
+		// Only call IsNil() on types that support it
+		switch dataVal.Kind() {
+		case reflect.Chan, reflect.Func, reflect.Interface, reflect.Map, reflect.Ptr, reflect.Slice:
+			isNil = dataVal.IsNil()
+		}
+	}
+
+	if isNil {
 		if !val.IsNil() && val.CanSet() {
 			nilValue := reflect.New(val.Type()).Elem()
 			val.Set(nilValue)

@@ -463,7 +463,25 @@ func (d *Decoder) decode(name string, input interface{}, outVal reflect.Value) e
 // value to "data" of that type.
 func (d *Decoder) decodeBasic(name string, data interface{}, val reflect.Value) error {
 	if val.IsValid() && val.Elem().IsValid() {
-		return d.decode(name, data, val.Elem())
+		// When the interface already holds a concrete value, decode into it.
+		// A value retrieved from an interface is not addressable, so decoding
+		// into it in place would silently fail for types whose fields cannot
+		// be set (for example a non-pointer struct stored directly in an
+		// interface). To support this, make an addressable copy of the held
+		// value, decode into the copy, and then assign the result back into
+		// the interface.
+		elem := val.Elem()
+		if elem.CanAddr() {
+			return d.decode(name, data, elem)
+		}
+
+		copyVal := reflect.New(elem.Type()).Elem()
+		copyVal.Set(elem)
+		if err := d.decode(name, data, copyVal); err != nil {
+			return err
+		}
+		val.Set(copyVal)
+		return nil
 	}
 
 	dataVal := reflect.ValueOf(data)

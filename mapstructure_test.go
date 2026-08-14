@@ -1919,3 +1919,31 @@ func uintPtr(v uint) *uint                    { return &v }
 func boolPtr(v bool) *bool                    { return &v }
 func floatPtr(v float64) *float64             { return &v }
 func interfacePtr(v interface{}) *interface{} { return &v }
+
+func TestDecodeMapNilPreserve(t *testing.T) {
+	t.Parallel()
+
+	type MapCopy Map
+
+	// nil map input should set destination to nil even if destination was non-nil
+	var src Map
+	dst := MapCopy{Vother: map[string]string{"foo": "bar"}}
+	err := Decode(&src, &dst)
+	if err != nil {
+		t.Fatalf("err: %s", err)
+	}
+	if dst.Vother != nil {
+		t.Fatalf("expected nil map, got: %#v", dst.Vother)
+	}
+
+	// nil map input to nil destination should stay nil
+	var src2 Map
+	var dst2 MapCopy
+	err = Decode(&src2, &dst2)
+	if err != nil {
+		t.Fatalf("err: %s", err)
+	}
+	if dst2.Vother != nil {
+		t.Fatalf("expected nil map, got: %#v", dst2.Vother)
+	}
+}

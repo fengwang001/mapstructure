@@ -458,3 +458,16 @@ func TestDecode_DecodeHookInterface(t *testing.T) {
 		}
 	}
 }
+
+func TestDecodeBadDataTypeInSlice(t *testing.T) {
+	t.Parallel()
+	input := map[string]interface{}{
+		"Toto": "titi",
+	}
+	result := []struct {
+		Toto string
+	}{}
+	if err := Decode(input, &result); err == nil {
+		t.Error("An error was expected, got nil")
+	}
+}

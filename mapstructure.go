@@ -561,6 +561,11 @@ func (d *Decoder) decodeMap(name string, data interface{}, val reflect.Value) er
 	dataVal := reflect.Indirect(reflect.ValueOf(data))
 	switch dataVal.Kind() {
 	case reflect.Map:
+		// If the input map is nil, preserve nil/non-nil rather than merging.
+		if dataVal.IsNil() {
+			val.Set(reflect.Zero(valType))
+			return nil
+		}
 		return d.decodeMapFromMap(name, dataVal, val, valMap)
 
 	case reflect.Struct:
@@ -598,6 +603,10 @@ func (d *Decoder) decodeMapFromSlice(name string, dataVal reflect.Value, val ref
 }
 
 func (d *Decoder) decodeMapFromMap(name string, dataVal reflect.Value, val reflect.Value, valMap reflect.Value) error {
+	if dataVal.IsNil() {
+		val.Set(reflect.Zero(val.Type()))
+		return nil
+	}
 	valType := val.Type()
 	valKeyType := valType.Key()
 	valElemType := valType.Elem()
